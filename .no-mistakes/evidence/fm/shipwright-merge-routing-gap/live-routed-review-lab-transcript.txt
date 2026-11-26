@@ -1,0 +1,83 @@
+# Live drive of the real bin/fm-pr-merge.sh / bin/fm-pr-check.sh in a disposable marked lab home.
+# Placeholder PR https://github.com/example/repo/pull/71; gh/gh-axi/glab/tea are replaced by a guard that logs and fails, so no forge is contacted.
+
+## 1. The original gap: ordinary path, no task record in the reviewing home
+
+$ bin/fm-pr-merge.sh repo-first-slice https://github.com/example/repo/pull/71
+error: task metadata is unavailable
+[exit 1]
+
+## 2. --routed-review with no review report
+
+$ bin/fm-pr-merge.sh repo-pr71-review https://github.com/example/repo/pull/71 --routed-review --expected-head 7171717171717171717171717171717171717171
+error: PR merge refused - routed review repo-pr71-review has no review report at <LAB>/data/repo-pr71-review/report.md; this home merges a routed PR only after its own review recorded it there
+[exit 1]
+
+## 3. --routed-review without --expected-head, and with options that outlive the run
+
+$ bin/fm-pr-merge.sh repo-pr71-review https://github.com/example/repo/pull/71 --routed-review
+error: --routed-review requires --expected-head <full-sha>, the commit this home's review report records
+[exit 2]
+
+$ bin/fm-pr-merge.sh repo-pr71-review https://github.com/example/repo/pull/71 --routed-review --expected-head 7171717171717171717171717171717171717171 --attended-override
+error: --attended-override does not apply to --routed-review; an auto-merge, protection bypass, or branch deletion belongs to the home that dispatched the task
+[exit 2]
+
+$ bin/fm-pr-merge.sh repo-pr71-review https://github.com/example/repo/pull/71 --routed-review --expected-head 7171717171717171717171717171717171717171 --update-branch
+error: --update-branch does not apply to --routed-review; an updated source branch is a new head that needs a new review
+[exit 2]
+
+## 4. report names a different PR (pull/717; pull/71 appears only as a prefix)
+
+$ bin/fm-pr-merge.sh repo-pr71-review https://github.com/example/repo/pull/71 --routed-review --expected-head 7171717171717171717171717171717171717171
+error: PR merge refused - review report <LAB>/data/repo-pr71-review/report.md does not name https://github.com/example/repo/pull/71; this home merges only a routed PR its own review covers
+[exit 1]
+
+## 5. report names the PR but not the commit (sha appears only inside a longer hex run)
+
+$ bin/fm-pr-merge.sh repo-pr71-review https://github.com/example/repo/pull/71 --routed-review --expected-head 7171717171717171717171717171717171717171
+error: PR merge refused - review report <LAB>/data/repo-pr71-review/report.md does not record the commit 7171717171717171717171717171717171717171; a head the review did not cover needs a new review
+[exit 1]
+
+## 6. report.md is a symlink to a valid report elsewhere
+
+$ bin/fm-pr-merge.sh repo-pr71-review https://github.com/example/repo/pull/71 --routed-review --expected-head 7171717171717171717171717171717171717171
+error: PR merge refused - routed review repo-pr71-review has no review report at <LAB>/data/repo-pr71-review/report.md; this home merges a routed PR only after its own review recorded it there
+[exit 1]
+
+## 7. id is one of this home's own ship tasks, with a valid report
+
+$ bin/fm-pr-merge.sh own-ship https://github.com/example/repo/pull/71 --routed-review --expected-head 7171717171717171717171717171717171717171
+error: own-ship is one of this home's own tasks, not a routed review; merge it without --routed-review
+[exit 1]
+own-ship.meta unchanged
+--- files under <LAB>/state:
+--- <LAB>/data/backlog.md: (absent)
+--- forge calls so far: 0
+
+## 8. scout record: fm-pr-check.sh refuses to register a PR on it
+
+$ bin/fm-pr-check.sh repo-pr71-review https://github.com/example/repo/pull/71
+error: repo-pr71-review is a scout, not a delivery lane - it delivers a report and never owns https://github.com/example/repo/pull/71; a PR it reviewed for another home merges with bin/fm-pr-merge.sh --routed-review
+[exit 1]
+scout meta unchanged
+--- files under <LAB>/state:
+--- <LAB>/data/backlog.md: (absent)
+--- forge calls so far: 0
+
+## 9. valid review report, no task record: the routed gate passes and the run proceeds to read the forge (guarded here)
+    | # Review: example/repo PR #71
+    | 
+    | PR: https://github.com/example/repo/pull/71
+    | Reviewed head: 7171717171717171717171717171717171717171
+    | 
+    | Clean and in scope. Ready to merge.
+
+$ bin/fm-pr-merge.sh repo-pr71-review https://github.com/example/repo/pull/71 --routed-review --expected-head 7171717171717171717171717171717171717171
+error: could not read the GitHub pull request state before merging
+[exit 1]
+--- forge calls the run attempted:
+    gh pr view https://github.com/example/repo/pull/71 --json state,isDraft,mergeable,mergeStateStatus,headRefOid,baseRefName,statusCheckRollup
+--- files under <LAB>/state:
+--- <LAB>/data/backlog.md: (absent)
+--- forge calls so far: 1
