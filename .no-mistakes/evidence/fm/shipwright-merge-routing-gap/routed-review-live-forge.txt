@@ -1,0 +1,57 @@
+config/routed-review-merge:
+  # captain opt-in
+  github.com/kunchenguid/firstmate
+
+=== A. granted + report names PR and its live head: gate passes, live forge reads decide
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: refusing to merge https://github.com/kunchenguid/firstmate/pull/8772
+  - mergeStateStatus is DIRTY (conflicts)
+  - check 'Full suite' is not green
+  - mergeable is "CONFLICTING", not MERGEABLE
+error: these checks are not green: Full suite
+exit=1
+forge calls: 3
+  gh pr view https://github.com/kunchenguid/firstmate/pull/8772 --json state,isDraft,mergeable,mergeStateStatus,headRefOid,baseRefName,statusCheckRollup
+  gh api repos/kunchenguid/firstmate/branches/main
+  gh api --paginate repos/kunchenguid/firstmate/rules/branches/main
+state/ records: 
+
+=== B. granted + report records an older commit than the PR's live head
+$ bin/fm-pr-merge.sh stale-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head e8916d97aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+error: refusing to merge https://github.com/kunchenguid/firstmate/pull/8772
+  - mergeStateStatus is DIRTY (conflicts)
+  - check 'Full suite' is not green
+  - the live head is "4c63336e1213f0a2836536d794b69e1d51ab3389", not the expected head e8916d97aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  - mergeable is "CONFLICTING", not MERGEABLE
+error: these checks are not green: Full suite
+exit=1
+forge calls: 3
+  gh pr view https://github.com/kunchenguid/firstmate/pull/8772 --json state,isDraft,mergeable,mergeStateStatus,headRefOid,baseRefName,statusCheckRollup
+  gh api repos/kunchenguid/firstmate/branches/main
+  gh api --paginate repos/kunchenguid/firstmate/rules/branches/main
+state/ records: 
+
+=== C. granted + the review id is a live scout record
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: refusing to merge https://github.com/kunchenguid/firstmate/pull/8772
+  - mergeStateStatus is DIRTY (conflicts)
+  - check 'Full suite' is not green
+  - mergeable is "CONFLICTING", not MERGEABLE
+error: these checks are not green: Full suite
+exit=1
+forge calls: 3
+  gh pr view https://github.com/kunchenguid/firstmate/pull/8772 --json state,isDraft,mergeable,mergeStateStatus,headRefOid,baseRefName,statusCheckRollup
+  gh api repos/kunchenguid/firstmate/branches/main
+  gh api --paginate repos/kunchenguid/firstmate/rules/branches/main
+state/ records: ./pr8772-review.meta 
+
+scout record unchanged: yes
+=== D. ordinary PR watch on a scout record (state/pr8772-review.meta kind=scout)
+$ bin/fm-pr-check.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772
+error: pr8772-review is a scout, not a delivery lane - it delivers a report and never owns https://github.com/kunchenguid/firstmate/pull/8772; a PR it reviewed for another home merges with bin/fm-pr-merge.sh --routed-review
+exit=1
+scout record after:
+  window=fm-pr8772-review
+  kind=scout
+  mode=scout
+state/: pr8772-review.meta 

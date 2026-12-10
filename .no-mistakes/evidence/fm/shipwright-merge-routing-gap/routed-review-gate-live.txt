@@ -1,0 +1,84 @@
+=== 1. default home (no config/routed-review-merge), valid report
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: PR merge refused - --routed-review is off in this home; it is enabled per project only by the captain listing github.com/kunchenguid/firstmate in <LAB>/config/routed-review-merge (docs/configuration.md "Routed review merge")
+exit=1
+forge calls: 0
+state/ records: 
+
+=== 2. ordinary path without a task record still refuses (the original gap)
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: task metadata is unavailable
+exit=1
+forge calls: 0
+state/ records: 
+
+=== 3. grant lists look-alike projects and a commented line only
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: PR merge refused - <LAB>/config/routed-review-merge does not list github.com/kunchenguid/firstmate; --routed-review is enabled only for the projects the captain listed there
+exit=1
+forge calls: 0
+state/ records: 
+
+=== 4. grant is a symlink to a file that lists the project
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: PR merge refused - --routed-review is off in this home; it is enabled per project only by the captain listing github.com/kunchenguid/firstmate in <LAB>/config/routed-review-merge (docs/configuration.md "Routed review merge")
+exit=1
+forge calls: 0
+state/ records: 
+
+=== 4b. grant path is a directory
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: PR merge refused - --routed-review is off in this home; it is enabled per project only by the captain listing github.com/kunchenguid/firstmate in <LAB>/config/routed-review-merge (docs/configuration.md "Routed review merge")
+exit=1
+forge calls: 0
+state/ records: 
+
+=== 5. granted, but no review report for this id
+$ bin/fm-pr-merge.sh no-such-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: PR merge refused - routed review no-such-review has no review report at <LAB>/data/no-such-review/report.md; this home merges a routed PR only after its own review recorded it there
+exit=1
+forge calls: 0
+state/ records: 
+
+=== 6. granted, report names pull/87721 and pull/877 but not pull/8772
+$ bin/fm-pr-merge.sh other-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: PR merge refused - review report <LAB>/data/other-review/report.md does not name https://github.com/kunchenguid/firstmate/pull/8772; this home merges only a routed PR its own review covers
+exit=1
+forge calls: 0
+state/ records: 
+
+=== 7. granted, report names the PR but not the full reviewed commit
+$ bin/fm-pr-merge.sh other-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: PR merge refused - review report <LAB>/data/other-review/report.md does not record the commit 4c63336e1213f0a2836536d794b69e1d51ab3389; a head the review did not cover needs a new review
+exit=1
+forge calls: 0
+state/ records: 
+
+=== 8. granted, --routed-review without --expected-head
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review
+error: --routed-review requires --expected-head <full-sha>, the commit this home's review report records
+exit=2
+forge calls: 0
+state/ records: 
+
+=== 9. granted, --attended-override with --routed-review
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389 --attended-override
+error: --attended-override does not apply to --routed-review; an auto-merge, protection bypass, or branch deletion belongs to the home that dispatched the task
+exit=2
+forge calls: 0
+state/ records: 
+
+=== 10. granted, --update-branch with --routed-review
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389 --update-branch
+error: --update-branch does not apply to --routed-review; an updated source branch is a new head that needs a new review
+exit=2
+forge calls: 0
+state/ records: 
+
+=== 11. granted, id is this home's own ship task record
+$ bin/fm-pr-merge.sh pr8772-review https://github.com/kunchenguid/firstmate/pull/8772 --routed-review --expected-head 4c63336e1213f0a2836536d794b69e1d51ab3389
+error: pr8772-review is one of this home's own tasks, not a routed review; merge it without --routed-review
+exit=1
+forge calls: 0
+state/ records: ./pr8772-review.meta 
+

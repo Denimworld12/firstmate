@@ -1,0 +1,5 @@
+ok - fm-pr-merge --routed-review merges a PR this home reviewed without creating a task record, poll, or backlog item
+ok - fm-pr-merge --routed-review refuses a project the captain's config does not list, a PR or commit this home's review report does not record, an id that is its own task, a merge-queue base, and options that outlive the run
+ok - fm-pr-merge --routed-review refuses a PR whose head moved past the reviewed commit
+ok - fm-pr-merge --routed-review accepts a live scout record untouched, and the ordinary path refuses one
+ok - fm-pr-merge --routed-review merges a GitLab merge request only immediately and fails an unproved one
