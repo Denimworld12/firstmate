@@ -1,0 +1,107 @@
+=== S1 routed review, merge accepted, gh GraphQL read and gh-axi view both fail
+exit code: 1
+--- stderr
+verified: https://github.com/example/repo/pull/71 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 7171717171717171717171717171717171717171
+error: could not read the GitHub pull request outcome after the merge attempt: the gh read failed and the gh-axi view could not prove the outcome either; a routed review arms no merge poll in this home; confirm its state on the forge or from the home that dispatched it
+error: the merge command's own output follows, quoted; it is the forge CLI's report, not this script's verdict:
+error: > merged:
+error: >   number: 71
+error: >   status: ok
+--- stdout
+--- forge merge call logged:
+pr merge 71 --repo example/repo --match-head-commit 7171717171717171717171717171717171717171 --squash
+--- state/ records:
+task-x1.meta
+
+=== S2 routed review, merge accepted, gh gone from PATH afterwards and gh-axi view fails
+exit code: 1
+--- stderr
+verified: https://github.com/example/repo/pull/71 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 7171717171717171717171717171717171717171
+error: could not read the GitHub pull request outcome after the merge attempt; a routed review arms no merge poll in this home; confirm its state on the forge or from the home that dispatched it
+error: the merge command's own output follows, quoted; it is the forge CLI's report, not this script's verdict:
+error: > merged:
+error: >   number: 71
+error: >   status: ok
+--- stdout
+--- forge merge call logged:
+pr merge 71 --repo example/repo --match-head-commit 7171717171717171717171717171717171717171 --squash
+--- state/ records:
+task-x1.meta
+
+=== S3 ordinary recorded task, merge accepted, both reads fail
+exit code: 1
+--- stderr
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  WATCHER DOWN - SUPERVISION IS OFF
+●  1 task(s) in flight, but no watcher has a fresh beacon (last beat: never, grace 300s).
+●  Trust the emitted supervision protocol for this harness; do not use shell & for watcher repair.
+●  This is a supervision warning only; the guarded operation WILL still run.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+verified: https://github.com/example/repo/pull/57 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 3131313131313131313131313131313131313131
+error: could not read the GitHub pull request outcome after the merge attempt: the gh read failed and the gh-axi view could not prove the outcome either; PR metadata and merge poll remain recorded
+error: the merge command's own output follows, quoted; it is the forge CLI's report, not this script's verdict:
+error: > merged:
+error: >   number: 57
+error: >   status: ok
+--- stdout
+armed: state/task-x1.check.sh
+--- forge merge call logged:
+pr merge 57 --repo example/repo --match-head-commit 3131313131313131313131313131313131313131 --squash
+--- state/ records:
+.guard-watcher-stale-banner
+contributions.check-trust
+contributions.check.sh
+task-x1.check.sh
+task-x1.merge-authority
+task-x1.meta
+task-x1.pr-poll
+task-x1.pr-poll-registration
+
+--- task-x1.meta pr line: pr=https://github.com/example/repo/pull/57
+
+=== S4 ordinary recorded task, merge accepted, gh gone afterwards and gh-axi view fails
+exit code: 1
+--- stderr
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+●  WATCHER DOWN - SUPERVISION IS OFF
+●  1 task(s) in flight, but no watcher has a fresh beacon (last beat: never, grace 300s).
+●  Trust the emitted supervision protocol for this harness; do not use shell & for watcher repair.
+●  This is a supervision warning only; the guarded operation WILL still run.
+●  watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+●━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+verified: https://github.com/example/repo/pull/57 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 3131313131313131313131313131313131313131
+error: could not read the GitHub pull request outcome after the merge attempt; PR metadata and merge poll remain recorded
+error: the merge command's own output follows, quoted; it is the forge CLI's report, not this script's verdict:
+error: > merged:
+error: >   number: 57
+error: >   status: ok
+--- stdout
+armed: state/task-x1.check.sh
+--- forge merge call logged:
+pr merge 57 --repo example/repo --match-head-commit 3131313131313131313131313131313131313131 --squash
+--- state/ records:
+.guard-watcher-stale-banner
+contributions.check-trust
+contributions.check.sh
+task-x1.check.sh
+task-x1.merge-authority
+task-x1.meta
+task-x1.pr-poll
+task-x1.pr-poll-registration
+
+--- task-x1.meta pr line: pr=https://github.com/example/repo/pull/57
+
+=== S5 routed review, merge accepted, outcome readable
+exit code: 0
+--- stderr
+verified: https://github.com/example/repo/pull/71 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 7171717171717171717171717171717171717171
+--- stdout
+verified: https://github.com/example/repo/pull/71 is merged (state=MERGED, merged=true, isInMergeQueue=false)
+--- forge merge call logged:
+pr merge 71 --repo example/repo --match-head-commit 7171717171717171717171717171717171717171 --squash
+--- state/ records:
+parent-replies.status
+repo-pr71-review.pr-poll-merge-notified
+task-x1.meta
+

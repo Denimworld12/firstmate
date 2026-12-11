@@ -1,0 +1,30 @@
+=== S1 routed review, merge accepted, gh GraphQL read and gh-axi view both fail
+exit code: 1
+--- stderr
+verified: https://github.com/example/repo/pull/71 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 7171717171717171717171717171717171717171
+error: could not read the GitHub pull request outcome after the merge attempt: the gh read failed and the gh-axi view could not prove the outcome either; PR metadata and merge poll remain recorded
+error: the merge command's own output follows, quoted; it is the forge CLI's report, not this script's verdict:
+error: > merged:
+error: >   number: 71
+error: >   status: ok
+--- stdout
+--- forge merge call logged:
+pr merge 71 --repo example/repo --match-head-commit 7171717171717171717171717171717171717171 --squash
+--- state/ records:
+task-x1.meta
+
+=== S2 routed review, merge accepted, gh gone from PATH afterwards and gh-axi view fails
+exit code: 1
+--- stderr
+verified: https://github.com/example/repo/pull/71 is open and mergeable, with every unwaived required check reported and every unwaived check green at head 7171717171717171717171717171717171717171
+error: could not read the GitHub pull request outcome after the merge attempt; PR metadata and merge poll remain recorded
+error: the merge command's own output follows, quoted; it is the forge CLI's report, not this script's verdict:
+error: > merged:
+error: >   number: 71
+error: >   status: ok
+--- stdout
+--- forge merge call logged:
+pr merge 71 --repo example/repo --match-head-commit 7171717171717171717171717171717171717171 --squash
+--- state/ records:
+task-x1.meta
+
